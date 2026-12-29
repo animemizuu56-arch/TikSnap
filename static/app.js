@@ -197,12 +197,18 @@ function detect(value) {
   try { host = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value).hostname.toLowerCase(); } catch { /* not a URL yet */ }
   return /(^|\.)tiktok\.com$/.test(host) ? "tiktok" : /(^|\.)instagram\.com$/.test(host) ? "instagram" : null;
 }
-function onInput() {
+$("#url").addEventListener("input", onInput);
+$("#clearUrl").addEventListener("click", () => {
+  $("#url").value = "";
+  onInput();
+  $("#url").focus();
+});
+async function onInput() {
   const v = $("#url").value.trim(), p = v && detect(v);
   setIcon($("#detect"), p || "link");
   $("#detectText").textContent = p ? `${platName(p)} terdeteksi` : v ? "Tautan belum dikenali" : "";
+  $("#clearUrl").hidden = !v;
 }
-$("#url").addEventListener("input", onInput);
 $("#paste").addEventListener("click", async () => {
   try {
     const text = await navigator.clipboard.readText();
