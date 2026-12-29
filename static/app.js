@@ -399,7 +399,10 @@ async function startJob(opts) {
     toast("File dikirim ke unduhan.");
     Object.assign(entry, { status: "ok", name: job.filename, format: job.filename.split(".").pop().toUpperCase(), size: job.size, thumb: await snapshot(item.thumb) });
   } catch (e) {
-    box.innerHTML = errorBox(e.message);
+    const message = source.platform === "instagram" && item.type === "photo"
+      ? "Gagal download foto dari Instagram. Fitur download foto IG masih dalam pengerjaan."
+      : e.message;
+    box.innerHTML = errorBox(message);
     paint(box);
     Object.assign(entry, { status: "fail", name: "Unduhan gagal", format: opts.mix ? "MP4" : opts.zip ? "ZIP" : opts.sound ? "SOUND" : item.options[0].ext.toUpperCase(), thumb: "" });
   } finally {
