@@ -160,3 +160,10 @@ dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rg
 .seg button:active{transform:scale(.95)}
 .seg button[aria-pressed=true]{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 55%),var(--accent)}
 [data-theme=light] :is(.team li,.style-box,.pname input,.seg){border-color:rgba(20,30,80,.12);background:rgba(255,255,255,.7)}
+
+
+/* compact clear control for the main link field */
+.field .clear-url{display:grid;place-items:center;flex:none;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none}
+.field .clear-url svg{width:15px;height:15px;stroke-width:2.2}
+.field .clear-url:hover,.field .clear-url:focus-visible{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
+.field .clear-url[hidden]{display:none}
