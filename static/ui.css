@@ -372,3 +372,14 @@ dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rg
 @media(prefers-reduced-motion:reduce){.same-dev-chevron{transition:none}.same-dev-card{animation:none}}
 [data-motion=reduced] .same-dev-chevron{transition:none}
 [data-motion=reduced] .same-dev-card{animation:none}
+
+
+/* ChatGPT team identity */
+.about .team li:nth-child(2){--team-tone:#777f9b}
+.about .team li:nth-child(3){--team-tone:#10a37f}
+.about .team .face.g{
+  color:#fff;
+  background:linear-gradient(145deg,#159f82,#08745f);
+  box-shadow:0 7px 18px -10px rgba(16,163,127,.8),inset 0 1px 0 rgba(255,255,255,.3);
+  font-size:1.25rem;
+}
