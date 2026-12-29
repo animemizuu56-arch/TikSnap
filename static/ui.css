@@ -453,3 +453,10 @@ dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rg
 @media(max-width:520px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0;padding:14px}.feature-heading{text-align:left}.feature-heading p{margin-left:0}.feature-footnote{text-align:left}}
 @media(min-width:900px){.feature-shelf{margin-top:32px}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature-card{min-height:145px}}
 @media(prefers-reduced-motion:reduce){.feature-card{transition:none}}
+
+
+/* ClipFlow coming-soon card: intentionally non-interactive */
+.same-dev-clipflow{display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#8b7cff,#28c7d8)}
+.same-dev-clipflow svg{display:block;width:100%;height:100%}
+.same-dev-status{display:inline-flex;align-items:center;justify-content:center;max-width:112px;min-height:30px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:99px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--ink-accent);font-size:.62rem;font-weight:800;line-height:1.2;text-align:center}
+@media(max-width:360px){.same-dev-status{grid-column:2;justify-self:start}}
