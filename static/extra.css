@@ -1,0 +1,55 @@
+/* video/sound buttons, favorite row, preset page, verified badges */
+.actions .btn.sound{flex:1}
+.actions #mix{flex-basis:100%}
+@media(max-width:699px){.actions:has(.sound) .btn.primary{flex-basis:100%}}
+.favrow{width:100%;margin-top:12px}
+.favrow[aria-pressed=true]{color:var(--ink-accent);border-color:var(--accent)}.favrow[aria-pressed=true] svg{fill:currentColor}
+.preset{max-width:640px;margin:0 auto}
+.preset .urlbox{grid-template-columns:1fr;border-radius:var(--r)}
+.preset .urlbox .btn{grid-column:auto}.preset .urlbox>.btn{width:100%}
+.preset-item{list-style:none;padding:14px 16px;border-radius:var(--r);display:grid;gap:8px;overflow-wrap:anywhere}
+.preset-item small{color:var(--muted)}
+.preset-item .row{display:flex;gap:8px;flex-wrap:wrap}.preset-item .btn{flex:1;min-height:44px}
+/* brand mark and admin keep their own colors, whatever the accent */
+img.mark{border-radius:12px;filter:drop-shadow(0 6px 10px rgba(30,200,60,.35))}
+.face.a{background:linear-gradient(150deg,#7c5cff,#d65cff)}
+.vbadge{width:17px;height:17px;margin-left:2px;vertical-align:-3px;stroke:none}
+.vbadge .seal{stroke:none}
+.vbadge.green .seal{fill:#1fb866}
+.vbadge.purple .seal{fill:#8b5cf6}
+.vbadge .tick{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* bedah preset */
+.bedah{margin-top:36px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.bedah h2,.bedah h3{margin:0}.bedah h3{margin-top:12px;font-size:1.05rem}.bedah .note{margin:0}
+#bedahState{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.bsum,.bcard{border-radius:var(--r);padding:14px 16px}
+.bsum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
+.bsum dt,.bcard small,.bp span,.bp small,.bp time,.bfx em,.bp em{color:var(--muted);font-size:.82rem;font-style:normal}
+.bsum dd{margin:2px 0 0;font-weight:700}
+.bcard.in{margin-left:14px}
+.bcard summary{cursor:pointer;display:grid;gap:2px;min-height:40px;align-content:center;list-style:none;position:relative;padding-right:28px}
+.bcard summary::-webkit-details-marker{display:none}
+.bcard summary::after{content:"+";position:absolute;right:2px;top:50%;translate:0 -50%;font-size:1.35rem;color:var(--muted)}
+.bcard[open] summary::after{content:"−"}
+.bcard>p{margin:8px 0 0;line-height:1.55}
+.bfx{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.bfx h4{margin:0 0 6px}
+.bp{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.bp b{text-align:right;font-weight:600}
+.bp.kfs{display:block}
+.bp ol{list-style:none;margin:4px 0 6px;padding:0 0 0 10px;border-left:2px solid var(--accent)}
+.bp li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:2px 0}.bp li small{flex-basis:100%}
+/* light + grid: a plain white page with visible grid lines */
+:root[data-theme=light][data-bg=grid]{--bg:#ffffff;--bg-2:#ffffff}
+:root[data-theme=light][data-bg=grid] .ambient{background:#ffffff}
+:root[data-theme=light][data-bg=grid] .ambient i{display:none}
+:root[data-theme=light][data-bg=grid] .ambient b{display:block;opacity:1;background-image:linear-gradient(rgba(40,50,110,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(40,50,110,.09) 1px,transparent 1px);background-size:32px 32px}
+[data-theme=light][data-bg=grid] :is(.glass,.slab,.chip){border-color:rgba(40,50,110,.14)}
+
+
+/* PWA install card */
+.pwa-install{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:16px 0 10px;padding:14px 16px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:0 12px 30px -24px rgba(20,40,90,.4)}
+.pwa-copy{display:flex;align-items:center;gap:12px;min-width:0}.pwa-copy>div{display:grid;gap:3px;min-width:0}.pwa-copy strong{font-size:.88rem}.pwa-copy small{font-size:.73rem;line-height:1.4;color:var(--muted)}
+.pwa-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--accent),var(--accent-2));color:var(--on-accent);font-size:1.4rem;font-weight:900}
+.pwa-install-btn{min-height:44px;padding:0 16px;white-space:nowrap}.pwa-help{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:12px;background:var(--bg-2);color:var(--muted);font-size:.78rem;line-height:1.55}
+.pwa-install[hidden],.pwa-help[hidden]{display:none!important}
+@media(max-width:430px){.pwa-install{grid-template-columns:1fr}.pwa-install-btn{width:100%}}

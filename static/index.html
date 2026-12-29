@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id" data-theme="light" data-bg="grid" data-motion="full" data-labels="show">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TikSnap.io — Downloader TikTok &amp; Instagram</title>
+<meta name="description" content="Simpan video TikTok, Reels, foto, dan carousel Instagram publik dengan TikSnap.io.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icons/64.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="application-name" content="TikSnap">
+<meta name="apple-mobile-web-app-title" content="TikSnap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/extra.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<header class="topbar glass">
+  <a class="brand" href="#/" aria-label="TikSnap.io beranda"><img class="mark" src="/icons/96.png" alt="" width="40" height="40"><span class="word">TikSnap<em>.io</em></span></a>
+  <nav class="desk-nav" aria-label="Utama"></nav>
+</header>
+
+<main id="main">
+  <section class="page" data-page="home">
+    <div class="home-grid">
+    <div class="hero">
+      <h1>Tempel. <span class="grad">Simpan.</span></h1>
+      <p class="lead" id="greet">TikTok &amp; Instagram, tanpa login.</p>
+      <form id="urlForm" class="urlbox glass" novalidate>
+        <label for="url">Tempel link video di kotak ini <i aria-hidden="true">↓</i></label>
+        <div class="field">
+          <span class="detect" id="detect" data-icon="link" aria-hidden="true"></span>
+          <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
+          <button type="button" class="btn" id="paste"><span data-icon="paste"></span><span>Tempel</span></button>
+        </div>
+        <button type="submit" class="btn primary" id="go"><span data-icon="down"></span><span>Download</span></button>
+      </form>
+      <section class="pwa-install glass" id="pwaInstall" aria-label="Instal TikSnap">
+        <div class="pwa-copy"><span class="pwa-icon" aria-hidden="true">↗</span><div><strong>Pasang TikSnap di HP</strong><small>Akses lebih cepat langsung dari layar utama.</small></div></div>
+        <button class="btn primary pwa-install-btn" id="pwaInstallBtn" type="button">Pasang aplikasi</button>
+        <p class="pwa-help" id="pwaHelp" hidden></p>
+      </section>
+      <p class="detect-text" id="detectText" aria-live="polite"></p>
+      <div id="homeState" aria-live="polite"></div>
+    </div>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="slab s1"><span data-icon="tiktok"></span><strong>Video 9:16</strong><small>MP4</small><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="slab s2"><span data-icon="instagram"></span><strong>Carousel</strong><small>JPG, MP4, ZIP</small><div class="tiles"><i></i><i></i><i></i></div></div>
+      <div class="chip"><span data-icon="file"></span>TikSnap.io_….mp4</div>
+    </div>
+    </div>
+    <ol class="steps glass">
+      <li><b>1</b>Salin tautan</li><li><b>2</b>Tempel</li><li><b>3</b>Unduh</li>
+    </ol>
+    <div class="faq">
+      <details><summary>Selalu tanpa watermark?</summary><p>Tidak. Hanya jika sumber menyediakan versi bersih.</p></details>
+      <details><summary>Akun privat bisa?</summary><p>Tidak. Hanya konten publik.</p></details>
+      <details><summary>Kenapa Instagram kadang gagal?</summary><p>Instagram sering meminta login.</p></details>
+    </div>
+  </section>
+
+  <section class="page" data-page="result" hidden><div id="result"></div></section>
+  <section class="page" data-page="dashboard" hidden><a class="back" href="#/settings">← Profil</a><header class="phead"><h1>Statistik</h1></header><div id="dashboard"></div></section>
+  <section class="page" data-page="history" hidden><a class="back" href="#/settings">← Profil</a><header class="phead"><h1>Riwayat</h1><button class="btn danger" id="clearHistory"><span data-icon="trash"></span>Hapus semua</button></header><div id="history"></div></section>
+  <section class="page" data-page="favorites" hidden><header class="phead"><h1>Favorit</h1></header><div id="favorites"></div></section>
+
+  <section class="page" data-page="settings" hidden>
+    <div class="profile glass">
+      <div class="who">
+        <label class="pavatar-wrap">
+          <span class="pavatar" data-avatar></span>
+          <span class="cam" aria-hidden="true"></span>
+          <input id="photo" type="file" accept="image/*" aria-label="Ganti foto profil">
+        </label>
+        <div class="who-text">
+          <h1 data-name>Tamu</h1>
+          <button type="button" class="link" id="photoClear" hidden>Hapus foto</button>
+          <p id="photoHint">Ketuk foto untuk menggantinya</p>
+        </div>
+      </div>
+      <label class="pname">Nama profil<input id="pname" type="text" maxlength="24" autocomplete="off" placeholder="Tulis namamu"></label>
+      <p id="photoError" role="alert"></p>
+      <div class="tallies">
+        <a href="#/dashboard"><b id="nDown">0</b>Unduhan</a>
+        <a href="#/history"><b id="nHist">0</b>Riwayat</a>
+        <a href="#/favorites"><b id="nFav">0</b>Favorit</a>
+      </div>
+    </div>
+    <details class="style-box"><summary><span data-icon="sliders"></span>Atur gaya web</summary><div class="style-body">
+    <div class="playground" id="playground"><i></i><i></i><i></i><strong>TikSnap</strong><div class="lens glass" id="lens" tabindex="0" role="button" aria-label="Geser kaca">Geser aku</div></div>
+    <div class="settings-grid">
+      <div class="card glass"><h2>Liquid Glass</h2>
+        <div class="seg" id="presets"><button value="subtle">Halus</button><button value="balanced">Seimbang</button><button value="strong">Kuat</button></div>
+        <label class="slider">Blur<output></output><input type="range" data-range="blur" min="0" max="40"></label>
+        <label class="slider">Ketebalan kaca<output></output><input type="range" data-range="alpha" min="2" max="22"></label>
+        <label class="slider">Kilau<output></output><input type="range" data-range="shine" min="0" max="100"></label>
+        <label class="slider">Kelengkungan<output></output><input type="range" data-range="radius" min="8" max="36"></label>
+      </div>
+      <div class="card glass"><h2>Warna</h2>
+        <div class="swatches" id="swatches"></div>
+        <div class="hexrow"><input type="color" id="picker" aria-label="Pemilih warna"><input type="text" id="hex" maxlength="7" spellcheck="false" aria-label="Kode HEX"></div>
+      </div>
+      <div class="card glass"><h2>Tema &amp; latar</h2>
+        <p>Tema</p><div class="seg" data-setting="theme"><button value="dark">Gelap</button><button value="light">Terang</button><button value="system">Sistem</button></div>
+        <p>Latar</p><div class="seg" data-setting="bg"><button value="aurora">Aurora</button><button value="grid">Grid</button><button value="solid">Polos</button></div>
+        <p>Animasi</p><div class="seg" data-setting="motion"><button value="full">Penuh</button><button value="reduced">Minimal</button></div>
+        <p>Label navigasi</p><div class="seg" data-setting="labels"><button value="show">Tampil</button><button value="hide">Sembunyi</button></div>
+      </div>
+    </div>
+    <button class="btn" id="reset">Kembalikan ke bawaan</button>
+    </div></details>
+    <article class="about glass">
+      <h2>Tentang web ini</h2>
+      <p>TikSnap.io menyimpan video TikTok, Reels, foto, dan carousel Instagram publik. Tanpa login dan tanpa meminta password.</p>
+      <ul class="team">
+        <li><span class="face a">A</span><div><strong>Affm <svg class="vbadge green" viewBox="0 0 24 24" role="img" aria-label="Terverifikasi"><path class="seal" d="M12 1.5l2.6 2 3.3-.2 1 3.1 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.1-3.3-.2-2.6 2-2.6-2-3.3.2-1-3.1-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.1 3.3.2z"/><path class="tick" d="M7.8 12.2l2.9 2.9 5.6-5.8"/></svg></strong><small>Admin dan pemilik ide</small></div></li>
+        <li><span class="face c">C</span><div><strong>Claude <svg class="vbadge purple" viewBox="0 0 24 24" role="img" aria-label="Terverifikasi"><path class="seal" d="M12 1.5l2.6 2 3.3-.2 1 3.1 2.7 1.9-1.1 3.1 1.1 3.1-2.7 1.9-1 3.1-3.3-.2-2.6 2-2.6-2-3.3.2-1-3.1-2.7-1.9 1.1-3.1-1.1-3.1 2.7-1.9 1-3.1 3.3.2z"/><path class="tick" d="M7.8 12.2l2.9 2.9 5.6-5.8"/></svg></strong><small>AI dari Anthropic, rekan merancang</small></div></li>
+      </ul>
+      <p class="motto">Dua rekan, satu tim.</p>
+      <button type="button" class="btn" id="adminBtn">Selengkapnya</button>
+    </article>
+  </section>
+  <section class="page" data-page="soon" hidden>
+    <div class="preset">
+      <header class="phead"><h1>Preset Alight Motion</h1></header>
+      <form id="presetForm" class="urlbox glass" novalidate>
+        <label for="presetUrl">Tempel link video TikTok atau link preset dari komentar</label>
+        <div class="field">
+          <span class="detect" data-icon="link" aria-hidden="true"></span>
+          <input id="presetUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://…">
+          <button type="button" class="btn" id="presetPaste"><span data-icon="paste"></span><span>Tempel</span></button>
+        </div>
+        <button type="submit" class="btn primary" id="presetGo"><span data-icon="down"></span><span>Cari preset</span></button>
+      </form>
+      <div id="presetState" aria-live="polite"></div>
+      <p class="note">Hanya komentar publik yang dibaca. Buka preset dari orang yang kamu percaya, dan hargai pembuatnya.</p>
+      <section class="bedah" aria-labelledby="bedahTitle">
+        <h2 id="bedahTitle">Bedah Preset</h2>
+        <p class="note">Pilih file XML preset untuk melihat efek, angka pengaturan, dan keyframe-nya. File hanya dibaca di perangkatmu, tidak diunggah.</p>
+        <button type="button" class="btn primary" id="bedahPick"><span data-icon="layers"></span><span>Pilih file XML</span></button>
+        <input type="file" id="bedahFile" hidden>
+        <div id="bedahState" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><p>© 2026 TikSnap.io</p></footer>
+<nav class="mobile-nav glass" aria-label="Navigasi bawah"></nav>
+
+<dialog id="admin" class="admin-card glass" aria-labelledby="aboutTitle">
+  <button class="icon-btn close" data-close aria-label="Tutup" data-icon="x"></button>
+  <h2 id="aboutTitle">Perlu diketahui</h2>
+  <ul>
+    <li>Hanya konten publik yang bisa diproses.</li>
+    <li>Ada atau tidaknya watermark bergantung pada sumbernya.</li>
+    <li>Profil, favorit, dan riwayat tersimpan di browser ini saja.</li>
+    <li>Hormati hak pembuat konten.</li>
+    <li>Tidak berafiliasi dengan TikTok maupun Instagram.</li>
+  </ul>
+</dialog>
+<dialog id="confirm" class="modal glass"><p id="confirmText"></p><form method="dialog"><button class="btn" value="no">Batal</button><button class="btn primary" value="yes">Hapus</button></form></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+<script src="/profile.js"></script>
+<script src="/preset.js"></script>
+<script src="/bedah.js"></script>
+<script src="/pwa.js" defer></script>
+</body>
+</html>
