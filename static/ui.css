@@ -383,3 +383,54 @@ dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rg
   box-shadow:0 7px 18px -10px rgba(16,163,127,.8),inset 0 1px 0 rgba(255,255,255,.3);
   font-size:1.25rem;
 }
+
+
+/* ChatGPT team profile: distinct glass identity and in-site membership check */
+.about .team li.team-chatgpt{
+  --team-tone:#10a37f;
+  border-color:rgba(16,163,127,.32);
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(16,163,127,.16),transparent 58%),
+    linear-gradient(145deg,rgba(16,163,127,.105),rgba(255,255,255,.035));
+  box-shadow:0 12px 28px -22px rgba(16,163,127,.55),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.about .team li.team-chatgpt::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(112deg,transparent 25%,rgba(255,255,255,.09) 48%,transparent 70%);
+  opacity:.8;
+}
+.about .team .face.g{
+  position:relative;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(145deg,#20b997,#08745f 78%);
+  box-shadow:0 8px 20px -11px rgba(16,163,127,.9),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.about .team .face.g svg{width:29px;height:29px;display:block}
+.about .team .chatgpt-badge .seal{fill:#10a37f;stroke:rgba(255,255,255,.9);stroke-width:.7}
+.about .team .chatgpt-badge .tick{fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.about .team .team-role{
+  display:inline-flex;
+  align-items:center;
+  margin-top:6px;
+  padding:3px 7px;
+  border:1px solid rgba(16,163,127,.25);
+  border-radius:99px;
+  background:rgba(16,163,127,.1);
+  color:var(--ink-accent);
+  font-size:.57rem;
+  font-weight:900;
+  letter-spacing:.11em;
+}
+[data-theme=light] .about .team li.team-chatgpt{
+  border-color:rgba(16,163,127,.24);
+  background:radial-gradient(ellipse at 0% 0%,rgba(16,163,127,.1),transparent 58%),linear-gradient(145deg,#f4fffb,#fff);
+}
+@media(prefers-reduced-motion:reduce){
+  .about .team li.team-chatgpt::after{display:none}
+}
