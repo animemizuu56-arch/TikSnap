@@ -3,10 +3,50 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from app.extractors import extract, parse_gallery, run_gallery
+from app.errors import AppError, classify
+from app.extractors import extract, parse_gallery, parse_instagram_embed, run_gallery
 
 
 class InstagramPhotoExtractionTests(unittest.TestCase):
+    def test_401_is_classified_as_login_required(self):
+        self.assertEqual(classify("'401 Unauthorized' for Instagram media info"), "LOGIN_REQUIRED")
+
+    def test_public_embed_parser_selects_largest_primary_image(self):
+        page = """
+        <img src="https://scontent.cdninstagram.com/avatar.jpg" class="ProfilePicture">
+        <img class="EmbeddedMediaImage"
+             src="https://scontent.cdninstagram.com/photo-320.jpg"
+             srcset="https://scontent.cdninstagram.com/photo-320.jpg 320w,
+                     https://scontent.cdninstagram.com/photo-720.jpg 720w,
+                     https://scontent.cdninstagram.com/photo-1168.jpg 1168w">
+        """
+        media = parse_instagram_embed(page, {"title": "Public photo", "author_name": "creator"})
+
+        self.assertEqual(media["title"], "Public photo")
+        self.assertEqual(media["author"], "creator")
+        self.assertEqual(len(media["items"]), 1)
+        self.assertEqual(media["items"][0]["type"], "photo")
+        self.assertTrue(media["items"][0]["options"][0]["url"].endswith("photo-1168.jpg"))
+
+    @patch("app.extractors.run_ytdlp")
+    @patch("app.extractors.run_instagram_embed")
+    @patch("app.extractors.run_gallery")
+    def test_public_embed_is_used_after_gallery_401(self, run_gallery, run_embed, run_ytdlp):
+        image_url = "https://scontent.cdninstagram.com/embed-photo.jpg"
+        run_gallery.side_effect = AppError("LOGIN_REQUIRED")
+        run_embed.return_value = {
+            "title": "Public photo",
+            "author": "creator",
+            "items": [{"type": "photo", "options": [{"url": image_url, "headers": {}}]}],
+            "sound": None,
+        }
+
+        media = extract("instagram", "https://www.instagram.com/p/Example123/")
+
+        self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
+        run_embed.assert_called_once()
+        run_ytdlp.assert_not_called()
+
     def test_gallery_parser_recognizes_public_photo(self):
         image_url = "https://scontent.cdninstagram.com/example.jpg"
         media = parse_gallery([
