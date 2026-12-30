@@ -189,7 +189,7 @@ def extract(platform: str, url: str) -> dict:
             return media
         return run_ytdlp(platform, url)
     try:
-        return run_gallery(url)
+        media = run_gallery(url)
     except AppError as first:
         if first.code in ("PRIVATE", "NOT_FOUND"):
             raise
@@ -197,3 +197,14 @@ def extract(platform: str, url: str) -> dict:
             return run_ytdlp(platform, url)
         except AppError:
             raise first
+
+    # Instagram's public CDN can reject requests without an origin referrer.
+    # Keep this limited to public media URLs returned by gallery-dl; no cookies
+    # or authenticated-session data are added.
+    referer = {"Referer": "https://www.instagram.com/"}
+    for item in media["items"]:
+        for option in item["options"]:
+            option["headers"] = {**(option.get("headers") or {}), **referer}
+    if media.get("sound"):
+        media["sound"]["headers"] = {**(media["sound"].get("headers") or {}), **referer}
+    return media
