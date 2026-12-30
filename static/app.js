@@ -399,10 +399,9 @@ async function startJob(opts) {
     toast("File dikirim ke unduhan.");
     Object.assign(entry, { status: "ok", name: job.filename, format: job.filename.split(".").pop().toUpperCase(), size: job.size, thumb: await snapshot(item.thumb) });
   } catch (e) {
-    const message = source.platform === "instagram" && item.type === "photo"
-      ? "Gagal download foto dari Instagram. Fitur download foto IG masih dalam pengerjaan."
-      : e.message;
-    box.innerHTML = errorBox(message);
+    // Keep the real server error visible. A generic "still in progress" message
+    // hid actionable causes such as login-required, rate limits, or expired media URLs.
+    box.innerHTML = errorBox(e.message || "Unduhan gagal. Coba proses ulang tautannya.");
     paint(box);
     Object.assign(entry, { status: "fail", name: "Unduhan gagal", format: opts.mix ? "MP4" : opts.zip ? "ZIP" : opts.sound ? "SOUND" : item.options[0].ext.toUpperCase(), thumb: "" });
   } finally {
