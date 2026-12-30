@@ -100,13 +100,16 @@ def health():
 def resolve(body: ResolveBody, request: Request):
     resolve_limit.check(client_ip(request))
     platform, url = parse_input(body.url)
+    log.info("resolve started: platform=%s", platform)
     try:
         media = extractors.extract(platform, url)
-    except AppError:
+    except AppError as exc:
+        log.warning("resolve failed: platform=%s code=%s", platform, exc.code)
         raise
     except Exception:
-        log.exception("extractor crashed")
+        log.exception("extractor crashed: platform=%s", platform)
         raise AppError("EXTRACTOR")
+    log.info("resolve completed: platform=%s item_count=%s", platform, len(media.get("items") or []))
     def sound_token(source: dict) -> str:
         return seal({"u": source["url"], "h": source.get("headers") or {}, "p": platform, "k": "audio"})
 
