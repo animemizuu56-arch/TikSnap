@@ -8,6 +8,7 @@ No user cookies or passwords are ever used.
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -207,14 +208,20 @@ def run_gallery(url: str) -> dict:
         first = messages[0] if isinstance(messages, list) and messages else None
         if isinstance(first, dict):
             shape = "dict:" + ",".join(sorted(str(k) for k in first.keys())[:12])
+            details = first.get("message") or first.get("error") or ""
         elif isinstance(first, list):
             shape = "list:event=" + str(first[0] if first else "empty") + ":len=" + str(len(first))
+            details = first[1] if len(first) > 1 else ""
         else:
-            shape = type(first).__name__
-        log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s first_shape=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
+            shape, details = type(first).__name__, ""
+        # Keep diagnostics useful without recording full media URLs or credentials.
+        diagnostic = re.sub(r"https?://\\S+", "[url]", str(details))
+        diagnostic = re.sub(r"(?i)(cookie|authorization|password|token)=\\S+", r"\\1=[redacted]", diagnostic)
+        diagnostic = " ".join(diagnostic.split())[:240]
+        log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s first_shape=%s stdout_bytes=%s stderr_bytes=%s classified=%s detail=%r",
                     proc.returncode, parse_mode, type(messages).__name__,
                     len(messages) if hasattr(messages, "__len__") else -1, shape,
-                    len(proc.stdout or ""), len(proc.stderr or ""), exc.code)
+                    len(proc.stdout or ""), len(proc.stderr or ""), exc.code, diagnostic)
         raise
     log.info("gallery-dl media parsed: returncode=%s mode=%s item_count=%s", proc.returncode, parse_mode, len(media["items"]))
     return media
@@ -253,8 +260,10 @@ def extract(platform: str, url: str) -> dict:
             raise
         try:
             return run_ytdlp(platform, url)
-        except AppError:
-            raise first
+        except AppError as fallback:
+            log.warning("Instagram fallback failed: gallery_code=%s ytdlp_code=%s", first.code, fallback.code)
+            # Prefer the fallback's more specific diagnosis when it differs.
+            raise fallback if fallback.code != "EXTRACTOR" else first
 
     # Instagram's public CDN can reject requests without an origin referrer.
     # Keep this limited to public media URLs returned by gallery-dl; no cookies
