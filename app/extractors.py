@@ -199,9 +199,16 @@ def run_gallery(url: str) -> dict:
     try:
         media = parse_gallery(messages)
     except AppError as exc:
-        log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
+        first = messages[0] if isinstance(messages, list) and messages else None
+        if isinstance(first, dict):
+            shape = "dict:" + ",".join(sorted(str(k) for k in first.keys())[:12])
+        elif isinstance(first, list):
+            shape = "list:event=" + str(first[0] if first else "empty") + ":len=" + str(len(first))
+        else:
+            shape = type(first).__name__
+        log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s first_shape=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
                     proc.returncode, parse_mode, type(messages).__name__,
-                    len(messages) if hasattr(messages, "__len__") else -1,
+                    len(messages) if hasattr(messages, "__len__") else -1, shape,
                     len(proc.stdout or ""), len(proc.stderr or ""), exc.code)
         raise
     log.info("gallery-dl media parsed: returncode=%s mode=%s item_count=%s", proc.returncode, parse_mode, len(media["items"]))
