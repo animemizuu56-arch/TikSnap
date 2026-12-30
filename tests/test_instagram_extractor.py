@@ -33,7 +33,7 @@ class InstagramPhotoExtractionTests(unittest.TestCase):
             [3, image_url, {"extension": "jpg", "display_url": image_url}],
         ]
         run_process.return_value = SimpleNamespace(
-            stdout="\\n".join(json.dumps(message) for message in messages),
+            stdout="\n".join(json.dumps(message) for message in messages),
             stderr="",
             returncode=0,
         )
@@ -41,6 +41,26 @@ class InstagramPhotoExtractionTests(unittest.TestCase):
         media = run_gallery("https://www.instagram.com/p/JsonlExample/")
 
         self.assertEqual(media["title"], "JSONL photo")
+        self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
+
+    def test_parser_accepts_single_event_array(self):
+        image_url = "https://scontent.cdninstagram.com/single-event.jpg"
+        media = parse_gallery([
+            3, image_url, {"extension": "jpg", "display_url": image_url}
+        ])
+        self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
+
+    def test_parser_accepts_per_file_json_metadata(self):
+        image_url = "https://scontent.cdninstagram.com/metadata-photo.jpg"
+        media = parse_gallery({
+            "url": image_url,
+            "extension": "jpg",
+            "display_url": image_url,
+            "description": "Metadata photo",
+            "username": "creator",
+        })
+        self.assertEqual(media["title"], "Metadata photo")
+        self.assertEqual(media["author"], "creator")
         self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
 
     @patch("app.extractors.run_gallery")
