@@ -1,7 +1,9 @@
+import json
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from app.extractors import extract, parse_gallery
+from app.extractors import extract, parse_gallery, run_gallery
 
 
 class InstagramPhotoExtractionTests(unittest.TestCase):
@@ -21,6 +23,24 @@ class InstagramPhotoExtractionTests(unittest.TestCase):
         self.assertEqual(media["author"], "creator")
         self.assertEqual(len(media["items"]), 1)
         self.assertEqual(media["items"][0]["type"], "photo")
+        self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
+
+    @patch("app.extractors.subprocess.run")
+    def test_run_gallery_accepts_jsonl_output(self, run_process):
+        image_url = "https://scontent.cdninstagram.com/jsonl-photo.jpg"
+        messages = [
+            [2, {"description": "JSONL photo", "username": "creator"}],
+            [3, image_url, {"extension": "jpg", "display_url": image_url}],
+        ]
+        run_process.return_value = SimpleNamespace(
+            stdout="\\n".join(json.dumps(message) for message in messages),
+            stderr="",
+            returncode=0,
+        )
+
+        media = run_gallery("https://www.instagram.com/p/JsonlExample/")
+
+        self.assertEqual(media["title"], "JSONL photo")
         self.assertEqual(media["items"][0]["options"][0]["url"], image_url)
 
     @patch("app.extractors.run_gallery")
