@@ -7,11 +7,12 @@ No user cookies or passwords are ever used.
 """
 import json
 import logging
+from html.parser import HTMLParser
 import os
 import re
 import subprocess
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 import yt_dlp
@@ -31,6 +32,116 @@ class _Quiet:
     def debug(self, *_): pass
     def warning(self, *_): pass
     def error(self, *_): pass
+
+
+class _InstagramEmbedParser(HTMLParser):
+    """Collect the primary public-post image and its highest-resolution srcset URL."""
+    def __init__(self):
+        super().__init__()
+        self.images = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "img":
+            return
+        attrs = dict(attrs)
+        if "EmbeddedMediaImage" not in (attrs.get("class") or "").split():
+            return
+
+        candidates = []
+        for candidate in (attrs.get("srcset") or "").split(","):
+            parts = candidate.strip().rsplit(None, 1)
+            if len(parts) != 2 or not parts[1].endswith("w"):
+                continue
+            try:
+                width = int(parts[1][:-1])
+            except ValueError:
+                continue
+            candidates.append((width, parts[0]))
+
+        source = max(candidates, default=(0, attrs.get("src") or ""))[1]
+        parsed = urlsplit(source)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme == "https" and host.endswith(".cdninstagram.com"):
+            if source not in self.images:
+                self.images.append(source)
+
+
+def parse_instagram_embed(page: str, metadata: dict | None = None) -> dict:
+    """Normalize Instagram's publicly accessible embed page into one or more photos."""
+    metadata = metadata or {}
+    parser = _InstagramEmbedParser()
+    parser.feed(page)
+
+    # oEmbed exposes a public thumbnail if the embed markup omits its main image.
+    if not parser.images:
+        thumbnail = metadata.get("thumbnail_url")
+        parsed = urlsplit(str(thumbnail or ""))
+        if parsed.scheme == "https" and (parsed.hostname or "").lower().endswith(".cdninstagram.com"):
+            parser.images.append(str(thumbnail))
+
+    if not parser.images:
+        raise AppError("NOT_FOUND")
+
+    referer = {"Referer": "https://www.instagram.com/"}
+    items = []
+    for index, image_url in enumerate(parser.images[:MAX_ITEMS]):
+        path = urlsplit(image_url).path
+        ext = path.rsplit(".", 1)[-1].lower() if "." in path else "jpg"
+        if ext not in IMAGE_EXT:
+            ext = "jpg"
+        items.append({
+            "type": "photo",
+            "thumb": image_url,
+            "duration": None,
+            "options": [{
+                "id": f"q{index}", "url": image_url, "headers": dict(referer),
+                "ext": "jpg" if ext == "jpeg" else ext,
+                "width": None, "height": None, "size": None,
+                "size_exact": False, "codec": None, "watermark": "unknown",
+            }],
+        })
+
+    return {
+        "title": str(metadata.get("title") or "")[:200],
+        "author": str(metadata.get("author_name") or ""),
+        "items": items,
+        "sound": None,
+    }
+
+
+def run_instagram_embed(url: str) -> dict:
+    """Read a public Instagram post through its public embed, without cookies or login."""
+    parts = urlsplit(url)
+    if parts.hostname not in ("instagram.com", "www.instagram.com") or not re.fullmatch(r"/p/[^/]+/?", parts.path):
+        raise AppError("NOT_FOUND")
+
+    canonical = f"https://www.instagram.com{parts.path.rstrip('/')}/"
+    metadata = {}
+    try:
+        with httpx.Client(timeout=15, follow_redirects=True) as client:
+            try:
+                response = client.get(
+                    "https://www.instagram.com/api/v1/oembed/",
+                    params={"url": canonical},
+                    headers={"Accept": "application/json"},
+                )
+                if response.status_code == 200:
+                    metadata = response.json()
+            except (httpx.HTTPError, ValueError):
+                pass
+
+            response = client.get(
+                canonical + "embed/captioned/",
+                headers={"Accept": "text/html,application/xhtml+xml"},
+            )
+            response.raise_for_status()
+            return parse_instagram_embed(response.text, metadata)
+    except httpx.TimeoutException:
+        raise AppError("TIMEOUT")
+    except httpx.HTTPStatusError as exc:
+        raise AppError(classify(str(exc)))
+    except httpx.HTTPError:
+        raise AppError("NETWORK")
 
 
 def watermark_state(platform: str, fmt: dict) -> str:
@@ -215,8 +326,8 @@ def run_gallery(url: str) -> dict:
         else:
             shape, details = type(first).__name__, ""
         # Keep diagnostics useful without recording full media URLs or credentials.
-        diagnostic = re.sub(r"https?://\\S+", "[url]", str(details))
-        diagnostic = re.sub(r"(?i)(cookie|authorization|password|token)=\\S+", r"\\1=[redacted]", diagnostic)
+        diagnostic = re.sub(r"https?://\S+", "[url]", str(details))
+        diagnostic = re.sub(r"(?i)(cookie|authorization|password|token)=\S+", r"\1=[redacted]", diagnostic)
         diagnostic = " ".join(diagnostic.split())[:240]
         log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s first_shape=%s stdout_bytes=%s stderr_bytes=%s classified=%s detail=%r",
                     proc.returncode, parse_mode, type(messages).__name__,
@@ -258,11 +369,25 @@ def extract(platform: str, url: str) -> dict:
     except AppError as first:
         if first.code in ("PRIVATE", "NOT_FOUND"):
             raise
+
+        # Instagram's public media-info API may reject server-side requests with
+        # 401 even when the post's public embed remains available. This fallback
+        # is limited to /p/ links and uses no cookies or authenticated session.
+        if re.fullmatch(r"/p/[^/]+/?", urlsplit(url).path):
+            try:
+                media = run_instagram_embed(url)
+                log.info("Instagram public embed parsed: item_count=%s", len(media["items"]))
+                return media
+            except AppError as embed_error:
+                log.warning("Instagram public embed fallback failed: gallery_code=%s embed_code=%s",
+                            first.code, embed_error.code)
+                if embed_error.code not in ("EXTRACTOR", "NOT_FOUND"):
+                    raise embed_error
+
         try:
             return run_ytdlp(platform, url)
         except AppError as fallback:
             log.warning("Instagram fallback failed: gallery_code=%s ytdlp_code=%s", first.code, fallback.code)
-            # Prefer the fallback's more specific diagnosis when it differs.
             raise fallback if fallback.code != "EXTRACTOR" else first
 
     # Instagram's public CDN can reject requests without an origin referrer.
