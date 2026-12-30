@@ -104,14 +104,30 @@ def run_ytdlp(platform: str, url: str) -> dict:
 
 
 def parse_gallery(messages: list) -> dict:
-    """Parse gallery-dl --dump-json output."""
+    """Parse gallery-dl event messages and per-file JSON metadata."""
     items, meta, error, sound = [], {}, None, None
+    # A single event may be emitted as one JSON array rather than an array of events.
+    if isinstance(messages, dict):
+        messages = [messages]
+    if isinstance(messages, list) and messages and isinstance(messages[0], int):
+        messages = [messages]
+
     for msg in messages:
+        # Some gallery-dl builds emit one metadata object per file with --dump-json.
+        # Normalize that shape to the same file event used by the event-message format.
+        if isinstance(msg, dict):
+            meta = meta or msg
+            if not msg.get("url"):
+                continue
+            msg = [3, msg["url"], msg]
+        if not isinstance(msg, list) or not msg:
+            continue
         if msg[0] == -1:
-            error = f'{msg[1].get("error")}: {msg[1].get("message")}'
-        elif msg[0] == 2:
+            details = msg[1] if len(msg) > 1 and isinstance(msg[1], dict) else {}
+            error = f'{details.get("error")}: {details.get("message")}'
+        elif msg[0] == 2 and len(msg) > 1 and isinstance(msg[1], dict):
             meta = meta or msg[1]
-        elif msg[0] == 3:
+        elif msg[0] == 3 and len(msg) > 2 and isinstance(msg[2], dict):
             url, kw = msg[1], msg[2]
             ext = str(kw.get("extension") or "").lower()
             if url.startswith("ytdl:"):
