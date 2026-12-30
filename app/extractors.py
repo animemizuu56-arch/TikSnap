@@ -126,8 +126,13 @@ def parse_gallery(messages: list) -> dict:
         if not isinstance(msg, list) or not msg:
             continue
         if msg[0] == -1:
-            details = msg[1] if len(msg) > 1 and isinstance(msg[1], dict) else {}
-            error = f'{details.get("error")}: {details.get("message")}'
+            details = msg[1] if len(msg) > 1 else None
+            if isinstance(details, dict):
+                error = f'{details.get("error") or ""}: {details.get("message") or ""}'.strip(": ")
+            elif isinstance(details, str):
+                error = details
+            else:
+                error = str(details or "gallery-dl reported an unspecified error")
         elif msg[0] == 2 and len(msg) > 1 and isinstance(msg[1], dict):
             meta = meta or msg[1]
         elif msg[0] == 3 and len(msg) > 2 and isinstance(msg[2], dict):
