@@ -30,7 +30,7 @@ def classify(text: str) -> str:
     rules = [
         ("PRIVATE", ("private", "not authorized", "authorizationerror", "permission to access")),
         ("NOT_FOUND", ("404", "not found", "notfounderror", "removed", "deleted", "unavailable", "does not exist", "status code 10204")),
-        ("LOGIN_REQUIRED", ("login", "log in", "logged in", "log into", "cookies", "authrequired", "rate-limit reached")),
+        ("LOGIN_REQUIRED", ("401", "unauthorized", "login", "log in", "logged in", "log into", "cookies", "authrequired", "rate-limit reached")),
         ("TIMEOUT", ("timed out", "timeout")),
         ("RATE_LIMIT", ("429", "too many requests")),
         ("NETWORK", ("connection", "resolve", "network", "proxy", "tunnel", "ssl", "urlopen")),
