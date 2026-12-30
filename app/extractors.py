@@ -153,12 +153,22 @@ def run_gallery(url: str) -> dict:
                                    "HOME": "/tmp", "XDG_CACHE_HOME": "/tmp"})
     except subprocess.TimeoutExpired:
         raise AppError("TIMEOUT")
+    # gallery-dl versions may emit either one JSON document or JSONL
+    # (one message array per line). Accept both formats before parsing.
     try:
         messages = json.loads(proc.stdout)
     except ValueError:
-        raise AppError(classify(proc.stderr))
+        messages = []
+        try:
+            for line in proc.stdout.splitlines():
+                if line.strip():
+                    messages.append(json.loads(line))
+        except ValueError:
+            raise AppError(classify(proc.stderr or proc.stdout))
+    if isinstance(messages, dict):
+        messages = [messages]
     if not messages:
-        raise AppError(classify(proc.stderr))
+        raise AppError(classify(proc.stderr or proc.stdout))
     return parse_gallery(messages)
 
 
