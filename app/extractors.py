@@ -6,6 +6,7 @@ Instagram     -> gallery-dl, falling back to yt-dlp (video)
 No user cookies or passwords are ever used.
 """
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -16,6 +17,8 @@ import yt_dlp
 
 from .errors import AppError, classify
 from .security import parse_input
+
+log = logging.getLogger('tiksnap.extractor')
 
 TIMEOUT = 45
 MAX_ITEMS = 30
@@ -171,21 +174,38 @@ def run_gallery(url: str) -> dict:
         raise AppError("TIMEOUT")
     # gallery-dl versions may emit either one JSON document or JSONL
     # (one message array per line). Accept both formats before parsing.
+    parse_mode = "json"
     try:
         messages = json.loads(proc.stdout)
     except ValueError:
+        parse_mode = "jsonl"
         messages = []
         try:
             for line in proc.stdout.splitlines():
                 if line.strip():
                     messages.append(json.loads(line))
         except ValueError:
-            raise AppError(classify(proc.stderr or proc.stdout))
+            code = classify(proc.stderr or proc.stdout)
+            log.warning("gallery-dl output invalid: returncode=%s mode=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
+                        proc.returncode, parse_mode, len(proc.stdout or ""), len(proc.stderr or ""), code)
+            raise AppError(code)
     if isinstance(messages, dict):
         messages = [messages]
     if not messages:
-        raise AppError(classify(proc.stderr or proc.stdout))
-    return parse_gallery(messages)
+        code = classify(proc.stderr or proc.stdout)
+        log.warning("gallery-dl returned no messages: returncode=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
+                    proc.returncode, len(proc.stdout or ""), len(proc.stderr or ""), code)
+        raise AppError(code)
+    try:
+        media = parse_gallery(messages)
+    except AppError as exc:
+        log.warning("gallery-dl media parse failed: returncode=%s mode=%s messages_type=%s message_count=%s stdout_bytes=%s stderr_bytes=%s classified=%s",
+                    proc.returncode, parse_mode, type(messages).__name__,
+                    len(messages) if hasattr(messages, "__len__") else -1,
+                    len(proc.stdout or ""), len(proc.stderr or ""), exc.code)
+        raise
+    log.info("gallery-dl media parsed: returncode=%s mode=%s item_count=%s", proc.returncode, parse_mode, len(media["items"]))
+    return media
 
 
 def expand_short(url: str) -> str:
